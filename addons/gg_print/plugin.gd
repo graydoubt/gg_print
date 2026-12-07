@@ -45,20 +45,24 @@ func _disable_plugin() -> void:
 	print("gg.print() editor integration disabled")
 
 
-func _find_output_panel() -> Node:
-	var editor_log: Node = _find_editor_log(get_tree().root)
-	if editor_log:
-		var rtl = editor_log.find_child("*RichTextLabel*", true, false)
-		return rtl
-	return null
+func _find_output_panel() -> RichTextLabel:
+	var base := EditorInterface.get_base_control()
+	if not base:
+		return null
 
+	var editor_log := _find_node_by_class(base, "EditorLog")
+	if not editor_log:
+		return null
 
-# Trawling for the EditorLog
-func _find_editor_log(node: Node) -> Node:
-	if node.name.contains("EditorLog"):
-		return node
-	for child in node.get_children():
-		var found: Node = _find_editor_log(child)
+	return _find_node_by_class(editor_log, "RichTextLabel") as RichTextLabel
+
+func _find_node_by_class(root: Node, classname: String) -> Node:
+	if root.get_class() == classname:
+		return root
+
+	for child in root.get_children():
+		var found := _find_node_by_class(child, classname)
 		if found:
 			return found
+
 	return null
